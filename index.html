@@ -647,7 +647,7 @@
         // Офлайн-режим и установка приложения доступны при размещении на HTTPS/localhost.
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./service-worker.js').catch(error => console.warn('Не удалось зарегистрировать Service Worker:', error));
+                navigator.serviceWorker.register('./service-worker.js', { scope: '/batt/' }).catch(error => console.warn('Не удалось зарегистрировать Service Worker:', error));
             });
         }
     </script>
