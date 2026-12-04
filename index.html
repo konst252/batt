@@ -3,11 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Батарейки</title>
+    <title>Справочник часовых батареек v3.1</title>
     
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%231e293b' stroke='%233b82f6' stroke-width='4'/><circle cx='50' cy='50' r='30' fill='%23eab308'/><rect x='45' y='12' width='10' height='10' rx='2' fill='%23eab308'/><path d='M50 30 V50 H65' stroke='%231e293b' stroke-width='5' stroke-linecap='round'/></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%231e293b' stroke='%233b82f6' stroke-width='4'/><circle cx='50' cy='50' r='30' fill='%23eab308'/><rect x='45' y='12' width='10' height='10' rx='2' fill='%23eab308'/><path d='M50 30 V50 H65' stroke='%231e293b' stroke-width='5' stroke-linecap='round'/></svg>">
+    <!-- Иконки вкладки браузера и ярлыков приложения -->
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#1e293b">
+    <meta name="application-name" content="Справочник батареек">
+    <meta name="apple-mobile-web-app-title" content="Батарейки">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <style>
         :root {
@@ -15,43 +22,54 @@
             --card-bg: #1e293b;
             --text-color: #f1f5f9;
             --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
             --border-color: #334155;
             --text-muted: #94a3b8;
-            --brand-color: #ffdd67;
-            --cheap-color: #5ef3b7;
+            --brand-color: #eab308; /* Золотой для дорогих брендов */
+            --cheap-color: #10b981; /* Зеленый для дешевых */
+            --danger-color: #f43f5e;
+            --info-color: #06b6d4;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            padding: 10px;
-            max-width: 600px;
+            padding: 15px;
+            max-width: 1000px;
             margin: 0 auto;
+            line-height: 1.5;
         }
 
+        /* Поисковая секция теперь в самом верху */
         .search-section {
             background-color: #1e293b;
-            padding: 12px;
-            border-radius: 12px;
+            padding: 20px;
+            border-radius: 16px;
             border: 1px solid var(--border-color);
-            margin-bottom: 10px;
+            margin-bottom: 15px;
             position: sticky;
-            top: 5px;
+            top: 10px;
             z-index: 100;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
         }
 
         .search-grid {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
-            gap: 8px;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .form-group {
@@ -60,24 +78,26 @@
         }
 
         .form-group label {
-            font-size: 0.75rem;
-            margin-bottom: 4px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
             color: var(--text-muted);
             font-weight: bold;
         }
 
-        input {
-            padding: 10px;
-            font-size: 1rem;
+        input[type="text"], input[type="number"] {
+            padding: 14px 16px;
+            font-size: 1.1rem;
             background-color: #0f172a;
-            border: 1.5px solid var(--border-color);
-            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
             color: #fff;
             outline: none;
-            width: 100%;
+            transition: border-color 0.2s;
         }
 
-        input:focus {
+        input[type="text"]:focus, input[type="number"]:focus {
             border-color: var(--accent-color);
         }
 
@@ -85,183 +105,416 @@
             background-color: #334155;
             color: #fff;
             border: none;
-            padding: 8px;
-            border-radius: 6px;
+            padding: 12px 20px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            margin-top: 8px;
-            font-size: 0.85rem;
+            transition: background-color 0.2s;
+            margin-top: 12px;
+            font-size: 0.95rem;
             width: 100%;
         }
 
-        .stats {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            padding: 0 4px;
+        .clear-btn:hover {
+            background-color: #475569;
         }
 
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            padding: 0 5px;
+        }
+
+        /* Выдача результатов крупнее */
         .battery-list {
             display: grid;
-            gap: 10px;
+            gap: 15px;
+            margin-bottom: 25px;
         }
 
         .battery-card {
             background-color: #1e293b;
-            border: 1.5px solid var(--border-color);
-            border-radius: 12px;
-            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            position: relative;
+        }
+
+        .battery-card:hover {
+            border-color: #475569;
+            box-shadow: 0 6px 24px -2px rgba(0,0,0,0.4);
         }
 
         .card-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 8px;
-            margin-bottom: 8px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .renata-section {
-            font-size: 1.8rem;
-            font-weight: 900;
-            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .renata-section span {
-            font-size: 0.8rem;
-            color: var(--accent-color);
-            margin-right: 4px;
+        .renata-badge {
+            background-color: var(--accent-color);
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .renata-code {
+            font-size: 2.2rem; /* Увеличенный размер кода */
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 0.5px;
         }
 
         .size-badge {
             background-color: #0f172a;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 1rem;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 1.15rem; /* Крупнее размер */
             font-weight: bold;
+            color: #fff;
+            border: 2px solid var(--border-color);
+        }
+
+        .recommendation-badges {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .recommendation-badges {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .badge-rec {
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .badge-brand {
+            background-color: rgba(234, 179, 8, 0.1);
+            color: #ffdd67;
+            border: 1px solid rgba(234, 179, 8, 0.25);
+        }
+
+        .badge-cheap {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #5ef3b7;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+
+        .badge-rec strong {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .spec-item {
+            background-color: #0f172a;
+            padding: 10px 14px;
+            border-radius: 10px;
             border: 1px solid var(--border-color);
         }
 
-        .rec-row {
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
-
-        .rec-item {
-            padding: 6px 10px;
-            border-radius: 6px;
-            margin-bottom: 4px;
-        }
-
-        .brand-rec {
-            background-color: rgba(234, 179, 8, 0.08);
-            border-left: 3px solid var(--brand-color);
-        }
-
-        .cheap-rec {
-            background-color: rgba(16, 185, 129, 0.08);
-            border-left: 3px solid var(--cheap-color);
-        }
-
-        .label {
+        .spec-label {
             font-size: 0.75rem;
             color: var(--text-muted);
-            display: block;
             text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+            font-weight: bold;
         }
 
-        .val {
+        .spec-value {
+            font-size: 1.1rem;
             font-weight: bold;
             color: #fff;
         }
 
-        .specs-mini {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            font-size: 0.8rem;
-            border-top: 1px dashed var(--border-color);
-            padding-top: 8px;
+        .extra-details {
+            font-size: 0.9rem;
+            background-color: rgba(15, 23, 42, 0.5);
+            padding: 12px 16px;
+            border-radius: 10px;
+            border-left: 4px solid #4b5563;
+        }
+
+        .extra-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .extra-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .extra-label {
+            color: var(--text-muted);
+        }
+
+        .extra-val {
+            font-weight: 600;
+            color: #f1f5f9;
         }
 
         .highlight {
             background-color: rgba(59, 130, 246, 0.4);
             color: #fff;
-            padding: 0 2px;
-            border-radius: 3px;
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .extra-row { gap: 12px; flex-wrap: wrap; }
+        .extra-val { text-align: right; overflow-wrap: anywhere; }
+        a { color: #7dd3fc; }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .search-section, .battery-card { padding: 15px; }
+            .renata-code { font-size: 1.8rem; }
+            .specs-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
         }
 
         .no-results {
             text-align: center;
-            padding: 30px;
+            padding: 50px 20px;
+            background-color: #1e293b;
+            border-radius: 16px;
+            border: 1px dashed var(--border-color);
             color: var(--text-muted);
             display: none;
         }
+
+        /* Информационные разделы перенесены вниз */
+        footer {
+            margin-top: 30px;
+            border-top: 2px solid var(--border-color);
+            padding-top: 25px;
+        }
+
+        .info-panel {
+            background-color: #1e293b;
+            border-left: 4px solid var(--accent-color);
+            padding: 18px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .info-panel ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .info-panel li {
+            margin-bottom: 6px;
+        }
+
+        .legend-card {
+            background-color: #1e293b;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .legend-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 640px) {
+            .legend-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .legend-item {
+            font-size: 0.9rem;
+        }
+
+        .legend-heading {
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        /* Компактный режим: быстрый поиск и карточка целиком в пределах экрана */
+        body { padding: 8px; line-height: 1.28; max-width: 980px; }
+        .search-section {
+            padding: 9px 11px; border-radius: 10px; margin-bottom: 8px;
+            top: 4px; box-shadow: 0 4px 12px -5px rgba(0,0,0,.55);
+        }
+        .search-grid { grid-template-columns: minmax(240px, 2fr) minmax(90px, .7fr) minmax(90px, .7fr); gap: 7px; }
+        .form-group label { font-size: .68rem; margin-bottom: 3px; letter-spacing: .2px; }
+        input[type="text"], input[type="number"] {
+            min-width: 0; padding: 8px 10px; font-size: .95rem; border-width: 1px; border-radius: 7px;
+        }
+        .clear-btn { width: auto; margin-top: 6px; padding: 6px 12px; font-size: .78rem; }
+        #inputError { margin-top: 4px !important; font-size: .8rem; }
+        .stats { margin: 5px 2px 7px; font-size: .78rem; }
+        .battery-list { gap: 8px; margin-bottom: 12px; }
+        .battery-card { padding: 11px 13px; border-width: 1px; border-radius: 11px; }
+        .card-header { padding-bottom: 7px; margin-bottom: 8px; gap: 7px; border-bottom-width: 1px; }
+        .renata-section { gap: 7px; }
+        .renata-badge { font-size: .68rem; padding: 3px 6px; border-radius: 4px; }
+        .renata-code { font-size: 1.55rem; line-height: 1; }
+        .size-badge { padding: 6px 9px; font-size: .88rem; border-width: 1px; border-radius: 7px; }
+        .recommendation-badges { grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+        .badge-rec { padding: 6px 8px; gap: 2px; border-radius: 7px; font-size: .68rem; }
+        .badge-rec strong { font-size: .82rem; line-height: 1.2; }
+        .specs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+        .spec-item { padding: 6px 8px; border-radius: 7px; }
+        .spec-label { font-size: .61rem; margin-bottom: 2px; line-height: 1.1; }
+        .spec-value { font-size: .83rem; line-height: 1.18; overflow-wrap: anywhere; }
+        .extra-details { padding: 7px 9px; font-size: .78rem; border-left-width: 2px; border-radius: 6px; }
+        .extra-row { gap: 5px 10px; margin-bottom: 3px; }
+        .extra-row:last-child { display: none; } /* Код Renata уже указан в заголовке */
+        .highlight { padding: 0 2px; }
+        @media (max-width: 640px) {
+            body { padding: 6px; }
+            .search-section { padding: 8px; }
+            .search-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .search-grid .form-group:first-child { grid-column: 1 / -1; }
+            .search-grid input { width: 100%; }
+            .clear-btn { margin-top: 5px; }
+            .battery-card { padding: 9px; }
+            .renata-code { font-size: 1.4rem; }
+            .size-badge { font-size: .8rem; padding: 5px 7px; }
+            .recommendation-badges { gap: 5px; }
+            .badge-rec { padding: 5px 6px; font-size: .62rem; }
+            .badge-rec strong { font-size: .74rem; }
+            .specs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+            .spec-item { padding: 5px 7px; }
+            .spec-label { font-size: .58rem; }
+            .spec-value { font-size: .77rem; }
+            .extra-details { font-size: .72rem; padding: 6px 8px; }
+            footer { margin-top: 18px; padding-top: 14px; }
+        }
+        @media (max-width: 360px) {
+            .card-header { align-items: flex-start; }
+            .size-badge { font-size: .72rem; }
+            .badge-rec strong { font-size: .68rem; }
+        }
+
     </style>
 </head>
 <body>
 
+    <!-- ВЕРХ ПАНЕЛИ: ПОИСКОВЫЕ ФИЛЬТРЫ -->
     <div class="search-section">
         <div class="search-grid">
             <div class="form-group">
-                <label>Поиск</label>
-                <input type="text" id="searchInput" placeholder="377, SR626..." autocomplete="off">
+                <label for="searchInput">Поиск по маркировке (377, SR626, AG4...)</label>
+                <input type="text" id="searchInput" placeholder="Введите маркировку..." autocomplete="off">
             </div>
             <div class="form-group">
-                <label>Диаметр</label>
-                <input type="number" id="diamInput" step="0.1" placeholder="6.8">
+                <label for="diamInput">Диаметр (мм)</label>
+                <input type="number" id="diamInput" step="0.1" min="0" placeholder="Напр: 6.8">
             </div>
             <div class="form-group">
-                <label>Высота</label>
-                <input type="number" id="heightInput" step="0.05" placeholder="2.6">
+                <label for="heightInput">Высота (мм)</label>
+                <input type="number" id="heightInput" step="0.05" min="0" placeholder="Напр: 2.6">
             </div>
         </div>
-        <button class="clear-btn" id="clearBtn">Сбросить</button>
+        <button class="clear-btn" id="clearBtn" type="button">Сбросить все фильтры</button>
+        <p id="inputError" role="alert" style="display:none;color:#fda4af;margin-top:10px;font-weight:600;"></p>
     </div>
 
-    <div class="stats" id="resultCounter">Загрузка...</div>
+    <!-- ТЕКУЩАЯ СТАТИСТИКА -->
+    <div class="stats">
+        <span id="resultCounter">Загрузка базы данных...</span>
+    </div>
 
-    <div class="battery-list" id="batteryList"></div>
+    <!-- ВЫДАЧА АНАЛОГОВ (НА ПЕРВОМ ПЛАНЕ) -->
+    <div class="battery-list" id="batteryList">
+        <!-- Карточки генерируются скриптом -->
+    </div>
 
-    <div class="no-results" id="noResults">Параметры не найдены</div>
+    <div class="no-results" id="noResults">
+        <h3>Элемент с такими параметрами не найден в базе</h3>
+        <p style="margin-top: 8px;">Проверьте введенные габариты или маркировку. Попробуйте округлить размеры.</p>
+    </div>
 
-    <script>
-        const batteryData = [
-            { renata: "301", iec: "SR43SW", ag: "AG12", lr: "LR43", size: "11.60 x 4.20", diameter: 11.6, height: 4.2, voltage: "1.55", capacity: "120", drain: "Low Drain", brandRec: "Renata 301, Maxell SR43SW", cheapRec: "Camelion AG12 / LR43" },
-            { renata: "303", iec: "SR44SW", ag: "AG13", lr: "LR44", size: "11.60 x 5.60", diameter: 11.6, height: 5.6, voltage: "1.55", capacity: "165", drain: "Low Drain", brandRec: "Renata 303, Murata SR44SW", cheapRec: "Camelion AG13 / LR44" },
-            { renata: "309", iec: "SR754SW", ag: "AG5", lr: "LR754", size: "7.90 x 5.40", diameter: 7.9, height: 5.4, voltage: "1.55", capacity: "70", drain: "Low Drain", brandRec: "Renata 309, Maxell SR754SW", cheapRec: "Camelion AG5 / LR754" },
-            { renata: "315", iec: "SR716SW", ag: "—", lr: "—", size: "7.90 x 1.65", diameter: 7.9, height: 1.65, voltage: "1.55", capacity: "21", drain: "Low Drain", brandRec: "Renata 315, Maxell SR716SW", cheapRec: "Minamoto SR716" },
-            { renata: "317", iec: "SR516SW", ag: "—", lr: "—", size: "5.80 x 1.65", diameter: 5.8, height: 1.65, voltage: "1.55", capacity: "11.5", drain: "Low Drain", brandRec: "Renata 317, Maxell SR516SW", cheapRec: "Rexant SR516" },
-            { renata: "319", iec: "SR527SW", ag: "—", lr: "—", size: "5.80 x 2.70", diameter: 5.8, height: 2.7, voltage: "1.55", capacity: "20", drain: "Low Drain", brandRec: "Renata 319, Maxell SR527SW", cheapRec: "Minamoto 319" },
-            { renata: "321", iec: "SR616SW", ag: "—", lr: "—", size: "6.80 x 1.65", diameter: 6.8, height: 1.65, voltage: "1.55", capacity: "16", drain: "Low Drain", brandRec: "Renata 321, Maxell SR616SW", cheapRec: "Minamoto 321" },
-            { renata: "329", iec: "SR731SW", ag: "—", lr: "—", size: "7.90 x 3.10", diameter: 7.9, height: 3.1, voltage: "1.55", capacity: "37", drain: "Low Drain", brandRec: "Renata 329, Maxell SR731SW", cheapRec: "Minamoto 329" },
-            { renata: "337", iec: "SR416SW", ag: "—", lr: "—", size: "4.80 x 1.65", diameter: 4.8, height: 1.65, voltage: "1.55", capacity: "7.5", drain: "Low Drain", brandRec: "Renata 337, Maxell SR416SW", cheapRec: "Minamoto 337" },
-            { renata: "348", iec: "SR421SW", ag: "—", lr: "—", size: "4.80 x 2.15", diameter: 4.8, height: 2.15, voltage: "1.55", capacity: "12", drain: "Low Drain", brandRec: "Renata 348, Maxell SR421SW", cheapRec: "Minamoto 348" },
-            { renata: "357", iec: "SR44W", ag: "AG13", lr: "LR44", size: "11.60 x 5.40", diameter: 11.6, height: 5.4, voltage: "1.55", capacity: "165", drain: "High Drain", brandRec: "Renata 357, Maxell SR44W", cheapRec: "Camelion AG13 / LR44" },
-            { renata: "362", iec: "SR721SW", ag: "AG11", lr: "LR721", size: "7.90 x 2.15", diameter: 7.9, height: 2.15, voltage: "1.55", capacity: "24", drain: "Low Drain", brandRec: "Renata 362, Murata SR721SW", cheapRec: "Camelion AG11" },
-            { renata: "364", iec: "SR621SW", ag: "AG1", lr: "LR621", size: "6.80 x 2.15", diameter: 6.8, height: 2.15, voltage: "1.55", capacity: "18", drain: "Low Drain", brandRec: "Renata 364, Maxell SR621SW", cheapRec: "Camelion AG1" },
-            { renata: "366", iec: "SR1116SW", ag: "—", lr: "—", size: "11.60 x 1.65", diameter: 11.6, height: 1.65, voltage: "1.55", capacity: "33", drain: "Low Drain", brandRec: "Renata 366, Maxell SR1116SW", cheapRec: "Minamoto 366" },
-            { renata: "370", iec: "SR920W", ag: "AG6", lr: "LR920", size: "9.50 x 2.15", diameter: 9.5, height: 2.15, voltage: "1.55", capacity: "33", drain: "High Drain", brandRec: "Renata 370, Maxell SR920W", cheapRec: "Camelion AG6" },
-            { renata: "371", iec: "SR920SW", ag: "AG6", lr: "LR920", size: "9.50 x 2.15", diameter: 9.5, height: 2.15, voltage: "1.55", capacity: "33", drain: "Low Drain", brandRec: "Renata 371, Maxell SR920SW", cheapRec: "Camelion AG6" },
-            { renata: "373", iec: "SR916SW", ag: "—", lr: "—", size: "9.50 x 1.65", diameter: 9.5, height: 1.65, voltage: "1.55", capacity: "26", drain: "Low Drain", brandRec: "Renata 373, Maxell SR916SW", cheapRec: "Minamoto 373" },
-            { renata: "377", iec: "SR626SW", ag: "AG4", lr: "LR626", size: "6.80 x 2.60", diameter: 6.8, height: 2.6, voltage: "1.55", capacity: "29", drain: "Low Drain", brandRec: "Renata 377, Maxell SR626SW", cheapRec: "Camelion AG4" },
-            { renata: "379", iec: "SR521SW", ag: "AG0", lr: "LR521", size: "5.80 x 2.15", diameter: 5.8, height: 2.15, voltage: "1.55", capacity: "14", drain: "Low Drain", brandRec: "Renata 379, Maxell SR521SW", cheapRec: "Camelion AG0" },
-            { renata: "381", iec: "SR1120SW", ag: "AG8", lr: "LR1120", size: "11.60 x 2.15", diameter: 11.6, height: 2.15, voltage: "1.55", capacity: "40", drain: "Low Drain", brandRec: "Renata 381, Maxell SR1120SW", cheapRec: "Camelion AG8" },
-            { renata: "384", iec: "SR41SW", ag: "AG3", lr: "LR41", size: "7.90 x 3.60", diameter: 7.9, height: 3.6, voltage: "1.55", capacity: "42", drain: "Low Drain", brandRec: "Renata 384, Maxell SR41SW", cheapRec: "Camelion AG3" },
-            { renata: "386", iec: "SR43W", ag: "AG12", lr: "LR43", size: "11.60 x 4.20", diameter: 11.6, height: 4.2, voltage: "1.55", capacity: "120", drain: "High Drain", brandRec: "Renata 386, Maxell SR43W", cheapRec: "Camelion AG12" },
-            { renata: "389", iec: "SR1130W", ag: "AG10", lr: "LR1130", size: "11.60 x 3.05", diameter: 11.6, height: 3.05, voltage: "1.55", capacity: "70", drain: "High Drain", brandRec: "Renata 389, Maxell SR1130W", cheapRec: "Camelion AG10" },
-            { renata: "390", iec: "SR1130SW", ag: "AG10", lr: "LR1130", size: "11.60 x 3.05", diameter: 11.6, height: 3.05, voltage: "1.55", capacity: "70", drain: "Low Drain", brandRec: "Renata 390, Maxell SR1130SW", cheapRec: "Camelion AG10" },
-            { renata: "391", iec: "SR1120W", ag: "AG8", lr: "LR1120", size: "11.60 x 2.15", diameter: 11.6, height: 2.15, voltage: "1.55", capacity: "38", drain: "High Drain", brandRec: "Renata 391, Maxell SR1120W", cheapRec: "Camelion AG8" },
-            { renata: "392", iec: "SR41W", ag: "AG3", lr: "LR41", size: "7.90 x 3.60", diameter: 7.9, height: 3.6, voltage: "1.55", capacity: "48", drain: "High Drain", brandRec: "Renata 392, Maxell SR41W", cheapRec: "Camelion AG3" },
-            { renata: "393", iec: "SR754W", ag: "AG5", lr: "LR754", size: "7.90 x 5.40", diameter: 7.9, height: 5.4, voltage: "1.55", capacity: "70", drain: "High Drain", brandRec: "Renata 393, Seiko SB-B3", cheapRec: "Camelion AG5" },
-            { renata: "394", iec: "SR936SW", ag: "AG9", lr: "LR936", size: "9.50 x 3.60", diameter: 9.5, height: 3.6, voltage: "1.55", capacity: "60", drain: "Low Drain", brandRec: "Renata 394, Maxell SR936SW", cheapRec: "Camelion AG9" },
-            { renata: "395", iec: "SR927SW", ag: "AG7", lr: "LR927", size: "9.50 x 2.65", diameter: 9.5, height: 2.65, voltage: "1.55", capacity: "55", drain: "Low Drain", brandRec: "Renata 395, Maxell SR927SW", cheapRec: "Camelion AG7" },
-            { renata: "396", iec: "SR726W", ag: "AG2", lr: "LR726", size: "7.90 x 2.65", diameter: 7.9, height: 2.65, voltage: "1.55", capacity: "30", drain: "High Drain", brandRec: "Renata 396, Maxell SR726W", cheapRec: "Camelion AG2" },
-            { renata: "397", iec: "SR726SW", ag: "AG2", lr: "LR726", size: "7.90 x 2.65", diameter: 7.9, height: 2.65, voltage: "1.55", capacity: "30", drain: "Low Drain", brandRec: "Renata 397, Maxell SR726SW", cheapRec: "Camelion AG2" },
-            { renata: "399", iec: "SR927W", ag: "AG7", lr: "LR927", size: "9.50 x 2.65", diameter: 9.5, height: 2.65, voltage: "1.55", capacity: "55", drain: "High Drain", brandRec: "Renata 399, Maxell SR927W", cheapRec: "Camelion AG7" }
-        ];
+    <!-- НИЗ ПАНЕЛИ: СПРАВОЧНЫЕ МАТЕРИАЛЫ И СОВЕТЫ -->
+    <footer>
+        <div class="info-panel">
+            <strong>💡 Советы по подбору для мастера:</strong>
+            <ul>
+                <li><strong>SW (Low Drain)</strong> — для классических стрелочных часов без доп. функций. Разряд плавный и долгий.</li>
+                <li><strong>W (High Drain)</strong> — для часов с подсветкой, хронографом или будильником.</li>
+                <li>Если в часах стояла <strong>W</strong>, заменять на <strong>SW</strong> крайне не рекомендуется (часы будут зависать или сбрасываться при подсветке).</li>
+                <li>Используйте поиск по диаметру и высоте, если маркировка на старой батарейке стерлась.</li>
+            </ul>
+        </div>
 
+        <div class="legend-card">
+            <div class="legend-title">⚡ Рекомендации по брендам элементов питания</div>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-heading" style="color: var(--brand-color);">★ Для брендовых и дорогих часов:</div>
+                    <p>Используйте премиальные серебряно-цинковые (Silver Oxide) батарейки с длительным сроком службы и защитой от протекания:</p>
+                    <p style="margin-top: 4px; font-weight: bold; color: #fff;">Renata (Швейцария), Seiko / Seizaken, Maxell, Murata (Sony) (Япония).</p>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-heading" style="color: var(--cheap-color);">✓ Для бюджетных и китайских часов:</div>
+                    <p>Для простых часов, будильников или детских игрушек подходят более доступные щелочные (Alkaline) элементы серии AG / LR, либо бюджетные серебряно-цинковые бренды:</p>
+                    <p style="margin-top: 4px; font-weight: bold; color: #fff;">Camelion, Minamoto, Rexant, Videx, Космос.</p>
+                </div>
+            </div>
+        </div>
+        <div class="info-panel" style="margin-top:20px;">
+            <strong>О базе данных и совместимости</strong>
+            <p style="margin-top:8px;">В базе приведены серебряно-цинковые элементы Renata и соответствующие обозначения по таблицам производителей. Ёмкость — номинальная справочная величина; фактическое значение зависит от производителя и режима разряда.</p>
+            <p style="margin-top:8px;"><strong>Важно:</strong> совпадение диаметра и высоты, а также обозначения AG/LR не гарантирует электрическую взаимозаменяемость. Щелочные LR/AG обычно имеют другое напряжение и разрядную характеристику. При замене ориентируйтесь на маркировку, тип элемента и требования устройства; SW и W не следует автоматически считать взаимозаменяемыми.</p>
+            <p style="margin-top:8px;">Источники: <a href="https://www.renata.com/en-us/downloadfile/designers-guide-2026/?fileid=d3b56b06ac44be5f5234865809" target="_blank" rel="noopener">Renata Designer’s Guide 2026</a>; <a href="https://www.sii.co.jp/en/me/battery/products/silver-oxide/cross-reference/" target="_blank" rel="noopener">Seiko Instruments — Cross-reference</a>; <a href="https://biz.maxell.com/en/primary_batteries/sr_coin.html" target="_blank" rel="noopener">Maxell — SR/LR specifications</a>.</p>
+        </div>
+    </footer>
+
+<script>
+        'use strict';
+        const batteryData = [{"renata":"337","iec":"SR416SW","varta":"V337","seiko":"SB-A5","ag":"—","lr":"—","aliases":["SR416SW","V337","SB-A5"],"diameter":4.8,"height":1.6,"voltage":1.55,"capacity":8.0,"drain":"SW","brandRec":"Renata 337, Maxell SR416SW","cheapRec":"Minamoto 337, Camelion 337","usage":"Микронаушники, ультракомпактные часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"348","iec":"SR421SW","varta":"—","seiko":"SR421SW","ag":"—","lr":"—","aliases":["SR421SW"],"diameter":4.8,"height":2.15,"voltage":1.55,"capacity":12.0,"drain":"SW","brandRec":"Renata 348, Maxell SR421SW","cheapRec":"Minamoto 348","usage":"Миниатюрные устройства","chemistry":"Серебряно-цинковая (SR)","dataSource":"Исходная база v2.2; требует дополнительной проверки"},{"renata":"335","iec":"SR512SW","varta":"V335","seiko":"SB-AB","ag":"—","lr":"—","aliases":["SR512SW","V335","SB-AB"],"diameter":5.8,"height":1.2,"voltage":1.55,"capacity":6.0,"drain":"SW","brandRec":"Renata 335, SR512SW","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Миниатюрные кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"317","iec":"SR516SW","varta":"V317","seiko":"SB-AR","ag":"—","lr":"—","aliases":["SR516SW","V317","SB-AR"],"diameter":5.8,"height":1.6,"voltage":1.55,"capacity":10.5,"drain":"SW","brandRec":"Renata 317, Seiko SB-AR, Maxell SR516SW","cheapRec":"Rexant SR516, Minamoto 317","usage":"Женские миниатюрные часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"379","iec":"SR521SW","varta":"V379","seiko":"SB-AC","ag":"AG0","lr":"LR521","aliases":["SR521SW","V379","SB-AC","AG0","LR521"],"diameter":5.8,"height":2.1,"voltage":1.55,"capacity":16.0,"drain":"SW","brandRec":"Renata 379, Maxell SR521SW, Seiko SB-AC-DC","cheapRec":"Camelion AG0, Minamoto AG0","usage":"Миниатюрные женские часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"319","iec":"SR527SW","varta":"V319","seiko":"SB-AE","ag":"AG0","lr":"LR521","aliases":["SR527SW","V319","SB-AE","AG0","LR521"],"diameter":5.8,"height":2.7,"voltage":1.55,"capacity":21.0,"drain":"SW","brandRec":"Renata 319, Maxell SR527SW","cheapRec":"Minamoto 319, Camelion 319","usage":"Небольшие кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"339","iec":"—","varta":"V339","seiko":"—","ag":"—","lr":"—","aliases":["V339"],"diameter":6.8,"height":1.4,"voltage":1.55,"capacity":11.0,"drain":"SW","brandRec":"Renata 339, серебряно-цинковый аналог по типоразмеру","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Компактные кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"321","iec":"SR616SW","varta":"V321","seiko":"SB-AF","ag":"—","lr":"—","aliases":["SR616SW","V321","SB-AF"],"diameter":6.8,"height":1.6,"voltage":1.55,"capacity":14.5,"drain":"SW","brandRec":"Renata 321, Seiko SB-AF/DF, Maxell SR616SW","cheapRec":"Minamoto 321, Camelion 321","usage":"Женские кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"364","iec":"SR621SW","varta":"V364","seiko":"SB-AG","ag":"AG1","lr":"LR621","aliases":["SR621SW","V364","SB-AG","AG1","LR621","LR621 / LR60"],"diameter":6.8,"height":2.1,"voltage":1.55,"capacity":20.0,"drain":"SW","brandRec":"Renata 364, Maxell SR621SW, Seiko SB-AG/DG","cheapRec":"Camelion AG1 / LR621, Minamoto AG1","usage":"Широкий спектр кварцевых часов","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"376","iec":"SR626W","varta":"V376","seiko":"SB-BW","ag":"AG4","lr":"LR626","aliases":["SR626W","V376","SB-BW","AG4","LR626"],"diameter":6.8,"height":2.6,"voltage":1.55,"capacity":27.0,"drain":"W","brandRec":"Renata 376, SR626W","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Часы с подсветкой и функциями","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"377","iec":"SR626SW","varta":"V377","seiko":"SB-AW","ag":"AG4","lr":"LR626","aliases":["SR626SW","V377","SB-AW","AG4","LR626","LR626 / LR66"],"diameter":6.8,"height":2.6,"voltage":1.55,"capacity":28.0,"drain":"SW","brandRec":"Renata 377, Seiko SB-AW, Maxell SR626SW, Murata 377","cheapRec":"Camelion AG4 / LR626, Rexant AG4","usage":"90% стандартных мужских и женских часов","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"346","iec":"SR712SW","varta":"V346","seiko":"SB-AH","ag":"—","lr":"—","aliases":["SR712SW","V346","SB-AH"],"diameter":7.9,"height":1.2,"voltage":1.55,"capacity":9.5,"drain":"SW","brandRec":"Renata 346, SR712SW","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Тонкие кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"341","iec":"—","varta":"V341","seiko":"—","ag":"—","lr":"—","aliases":["V341"],"diameter":7.9,"height":1.4,"voltage":1.55,"capacity":15.0,"drain":"SW","brandRec":"Renata 341, серебряно-цинковый аналог по типоразмеру","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Миниатюрные кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"315","iec":"SR716SW","varta":"V315","seiko":"SB-AT","ag":"—","lr":"—","aliases":["SR716SW","V315","SB-AT"],"diameter":7.9,"height":1.6,"voltage":1.55,"capacity":23.0,"drain":"SW","brandRec":"Renata 315, Seiko SB-AT, Maxell SR716SW","cheapRec":"Minamoto SR716, Camelion SR716","usage":"Ультратонкие кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"361","iec":"SR721W","varta":"V361","seiko":"SB-BK","ag":"AG11","lr":"LR721","aliases":["SR721W","V361","SB-BK","AG11","LR721"],"diameter":7.9,"height":2.1,"voltage":1.55,"capacity":24.0,"drain":"W","brandRec":"Renata 361, SR721W","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Часы с дополнительными функциями","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"362","iec":"SR721SW","varta":"V362","seiko":"SB-AK","ag":"AG11","lr":"LR721","aliases":["SR721SW","V362","SB-AK","AG11","LR721"],"diameter":7.9,"height":2.1,"voltage":1.55,"capacity":24.0,"drain":"SW","brandRec":"Renata 362, Seiko SB-AK/DK, Murata SR721SW","cheapRec":"Camelion AG11 / LR721, Minamoto 362","usage":"Обычные кварцевые часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"396","iec":"SR726W","varta":"V396","seiko":"SB-BL","ag":"AG2","lr":"LR726","aliases":["SR726W","V396","SB-BL","AG2","LR726"],"diameter":7.9,"height":2.6,"voltage":1.55,"capacity":32.0,"drain":"W","brandRec":"Renata 396, Maxell SR726W","cheapRec":"Camelion AG2","usage":"Часы с функциями","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"397","iec":"SR726SW","varta":"V397","seiko":"SB-AL","ag":"AG2","lr":"LR726","aliases":["SR726SW","V397","SB-AL","AG2","LR726","LR726 / LR59"],"diameter":7.9,"height":2.6,"voltage":1.55,"capacity":32.0,"drain":"SW","brandRec":"Renata 397, Seiko SB-AL, Maxell SR726SW","cheapRec":"Camelion AG2 / LR726","usage":"Классические часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"329","iec":"SR731SW","varta":"V329","seiko":"—","ag":"—","lr":"—","aliases":["SR731SW","V329"],"diameter":7.9,"height":3.1,"voltage":1.55,"capacity":37.0,"drain":"SW","brandRec":"Renata 329, Maxell SR731SW","cheapRec":"Minamoto 329","usage":"Часы специального назначения","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"384","iec":"SR41SW","varta":"V384","seiko":"SB-A1","ag":"AG3","lr":"LR41","aliases":["SR41SW","V384","SB-A1","AG3","LR41"],"diameter":7.9,"height":3.6,"voltage":1.55,"capacity":45.0,"drain":"SW","brandRec":"Renata 384, Maxell SR41SW","cheapRec":"Camelion AG3, Космос LR41","usage":"Часы, мелкие приборы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"392","iec":"SR41W","varta":"V392","seiko":"SB-B1","ag":"AG3","lr":"LR41","aliases":["SR41W","V392","SB-B1","AG3","LR41","LR41 / LR736"],"diameter":7.9,"height":3.6,"voltage":1.55,"capacity":45.0,"drain":"W","brandRec":"Renata 392, Maxell SR41W, Seiko SB-B1/A1","cheapRec":"Camelion AG3 / LR41","usage":"Электронные приборы, часы с подсветкой","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"309","iec":"SR754SW","varta":"V309","seiko":"—","ag":"AG5","lr":"LR754","aliases":["SR754SW","V309","AG5","LR754"],"diameter":7.9,"height":5.4,"voltage":1.55,"capacity":80.0,"drain":"SW","brandRec":"Renata 309, Maxell SR754SW","cheapRec":"Camelion AG5 / LR754, Minamoto AG5","usage":"Часы, слуховые аппараты","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"393","iec":"SR754W","varta":"V393","seiko":"—","ag":"AG5","lr":"LR754","aliases":["SR754W","V393","AG5","LR754","LR754 / LR48"],"diameter":7.9,"height":5.4,"voltage":1.55,"capacity":80.0,"drain":"W","brandRec":"Renata 393, Seiko SB-B3","cheapRec":"Camelion AG5","usage":"Слуховые аппараты, сложные часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"365","iec":"SR916W","varta":"V365","seiko":"—","ag":"—","lr":"—","aliases":["SR916W","V365"],"diameter":9.5,"height":1.6,"voltage":1.55,"capacity":47.0,"drain":"W","brandRec":"Renata 365, SR916W","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Тонкие часы с повышенным энергопотреблением","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"373","iec":"SR916SW","varta":"V373","seiko":"SB-AJ","ag":"—","lr":"—","aliases":["SR916SW","V373","SB-AJ"],"diameter":9.5,"height":1.6,"voltage":1.55,"capacity":29.0,"drain":"SW","brandRec":"Renata 373, Maxell SR916SW","cheapRec":"Minamoto 373","usage":"Тонкие японские и швейцарские часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"370","iec":"SR920W","varta":"V370","seiko":"SB-BN","ag":"AG6","lr":"LR920","aliases":["SR920W","V370","SB-BN","AG6","LR920","LR920 / LR69"],"diameter":9.5,"height":2.0,"voltage":1.55,"capacity":40.0,"drain":"W","brandRec":"Renata 370, Seiko SB-AN, Maxell SR920W","cheapRec":"Camelion AG6 / LR920","usage":"Часы с календарем/подсветкой, хронографы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"371","iec":"SR920SW","varta":"V371","seiko":"SB-AN","ag":"AG6","lr":"LR920","aliases":["SR920SW","V371","SB-AN","AG6","LR920","LR920 / LR69"],"diameter":9.5,"height":2.0,"voltage":1.55,"capacity":40.0,"drain":"SW","brandRec":"Renata 371, Maxell SR920SW, Seiko SB-AN","cheapRec":"Camelion AG6, Minamoto AG6","usage":"Кварцевые часы со стрелками","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"395","iec":"SR927SW","varta":"V395","seiko":"SB-AP","ag":"AG7","lr":"LR927","aliases":["SR927SW","V395","SB-AP","AG7","LR927","LR927 / LR57"],"diameter":9.5,"height":2.7,"voltage":1.55,"capacity":55.0,"drain":"SW","brandRec":"Renata 395, Maxell SR927SW, Seiko SB-AP/BP","cheapRec":"Camelion AG7 / LR927","usage":"Мужские стрелочные часы, хронографы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"399","iec":"SR927W","varta":"V399","seiko":"SB-BP","ag":"AG7","lr":"LR927","aliases":["SR927W","V399","SB-BP","AG7","LR927"],"diameter":9.5,"height":2.7,"voltage":1.55,"capacity":53.0,"drain":"W","brandRec":"Renata 399, Maxell SR927W, Seiko SB-BP/AP","cheapRec":"Camelion AG7, Rexant AG7","usage":"Многофункциональные спортивные часы, хронографы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"380","iec":"SR936W","varta":"V380","seiko":"—","ag":"AG9","lr":"LR936","aliases":["SR936W","V380","AG9","LR936"],"diameter":9.5,"height":3.6,"voltage":1.55,"capacity":82.0,"drain":"W","brandRec":"Renata 380, SR936W","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Часы с повышенным энергопотреблением","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"394","iec":"SR936SW","varta":"V394","seiko":"SB-A4","ag":"AG9","lr":"LR936","aliases":["SR936SW","V394","SB-A4","AG9","LR936","LR936 / LR45"],"diameter":9.5,"height":3.6,"voltage":1.55,"capacity":84.0,"drain":"SW","brandRec":"Renata 394, Seiko SB-A4, Maxell SR936SW","cheapRec":"Camelion AG9 / LR936","usage":"Часы, калькуляторы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"366","iec":"SR1116SW","varta":"V366","seiko":"—","ag":"—","lr":"—","aliases":["SR1116SW","V366"],"diameter":11.6,"height":1.6,"voltage":1.55,"capacity":47.0,"drain":"SW","brandRec":"Renata 366, Maxell SR1116SW","cheapRec":"Minamoto 366","usage":"Специфические плоские часы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"381","iec":"SR1120SW","varta":"V381","seiko":"SB-AS","ag":"AG8","lr":"LR1120","aliases":["SR1120SW","V381","SB-AS","AG8","LR1120"],"diameter":11.6,"height":2.1,"voltage":1.55,"capacity":50.0,"drain":"SW","brandRec":"Renata 381, Maxell SR1120SW","cheapRec":"Camelion AG8","usage":"Часы, калькуляторы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"391","iec":"SR1120W","varta":"V391","seiko":"SB-BS","ag":"AG8","lr":"LR1120","aliases":["SR1120W","V391","SB-BS","AG8","LR1120","LR1120 / LR55"],"diameter":11.6,"height":2.1,"voltage":1.55,"capacity":50.0,"drain":"W","brandRec":"Renata 391, Maxell SR1120W, Varta V391","cheapRec":"Camelion AG8 / LR1120","usage":"Часы с функции, калькуляторы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"389","iec":"SR1130W","varta":"V389","seiko":"SB-BU","ag":"AG10","lr":"LR1130","aliases":["SR1130W","V389","SB-BU","AG10","LR1130"],"diameter":11.6,"height":3.1,"voltage":1.55,"capacity":80.0,"drain":"W","brandRec":"Renata 389, Maxell SR1130W, Seiko SB-BU","cheapRec":"Camelion AG10 / LR1130, Rexant AG10","usage":"Часы с функциями, игрушки","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"390","iec":"SR1130SW","varta":"V390","seiko":"SB-AU","ag":"AG10","lr":"LR1130","aliases":["SR1130SW","V390","SB-AU","AG10","LR1130","LR1130 / LR54"],"diameter":11.6,"height":3.1,"voltage":1.55,"capacity":60.0,"drain":"SW","brandRec":"Renata 390, Maxell SR1130SW","cheapRec":"Camelion AG10, Minamoto AG10","usage":"Классические часы со стрелками","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"344","iec":"SR1136SW","varta":"V344","seiko":"—","ag":"—","lr":"—","aliases":["SR1136SW","V344"],"diameter":11.6,"height":3.6,"voltage":1.55,"capacity":105.0,"drain":"SW","brandRec":"Renata 344, SR1136SW","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Часы и компактные электронные приборы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"350","iec":"—","varta":"V350","seiko":"—","ag":"—","lr":"—","aliases":["V350"],"diameter":11.6,"height":3.6,"voltage":1.55,"capacity":105.0,"drain":"W","brandRec":"Renata 350, серебряно-цинковый аналог по типоразмеру","cheapRec":"Ищите SR-элемент того же типоразмера; AG/LR — только как условный аналог","usage":"Часы с повышенным энергопотреблением","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"301","iec":"SR43SW","varta":"V301","seiko":"SB-A8","ag":"AG12","lr":"LR43","aliases":["SR43SW","V301","SB-A8","AG12","LR43"],"diameter":11.6,"height":4.2,"voltage":1.55,"capacity":130.0,"drain":"SW","brandRec":"Renata 301, Maxell SR43SW, Seiko SB-A8","cheapRec":"Camelion AG12 / LR43, Rexant AG12","usage":"Часы, калькуляторы, приборы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"386","iec":"SR43W","varta":"V386","seiko":"SB-B8","ag":"AG12","lr":"LR43","aliases":["SR43W","V386","SB-B8","AG12","LR43"],"diameter":11.6,"height":4.2,"voltage":1.55,"capacity":130.0,"drain":"W","brandRec":"Renata 386, Maxell SR43W, Varta V386","cheapRec":"Camelion AG12, Videx AG12","usage":"Многофункциональные часы, калькуляторы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"303","iec":"SR44SW","varta":"V303","seiko":"SB-A9","ag":"AG13","lr":"LR44","aliases":["SR44SW","V303","SB-A9","AG13","LR44"],"diameter":11.6,"height":5.4,"voltage":1.55,"capacity":175.0,"drain":"SW","brandRec":"Renata 303, Murata SR44SW, Maxell SR44SW","cheapRec":"Camelion AG13 / LR44, Космос LR44","usage":"Часы, лазерные указки, приборы","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"},{"renata":"357","iec":"SR44W","varta":"V357","seiko":"SB-B9","ag":"AG13","lr":"LR44","aliases":["SR44W","V357","SB-B9","AG13","LR44"],"diameter":11.6,"height":5.4,"voltage":1.55,"capacity":160.0,"drain":"W","brandRec":"Renata 357, Maxell SR44W, Varta V357","cheapRec":"Camelion AG13, Videx AG13","usage":"Часы с функциями, калькуляторы, указки","chemistry":"Серебряно-цинковая (SR)","dataSource":"Renata Designer’s Guide 2026"}];
+        const SEARCH_TOLERANCE_MM = 0.15;
         const searchInput = document.getElementById('searchInput');
         const diamInput = document.getElementById('diamInput');
         const heightInput = document.getElementById('heightInput');
@@ -269,100 +522,134 @@
         const batteryList = document.getElementById('batteryList');
         const noResults = document.getElementById('noResults');
         const resultCounter = document.getElementById('resultCounter');
+        const inputError = document.getElementById('inputError');
 
-        function renderList(data, highlightText = '') {
-            batteryList.innerHTML = '';
-            if (data.length === 0) {
-                noResults.style.display = 'block';
-                resultCounter.textContent = 'Найдено: 0';
-                return;
+        function normalizeSearch(value) {
+            return String(value ?? '').toLocaleLowerCase('ru-RU').replace(/[\s\-_.\/]+/g, '');
+        }
+        function formatNumber(value) {
+            return Number(value).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+        }
+        function makeMark(text, query) {
+            const fragment = document.createDocumentFragment();
+            const source = String(text ?? '—');
+            if (!query) { fragment.append(document.createTextNode(source)); return fragment; }
+            const lower = source.toLocaleLowerCase('ru-RU');
+            const q = query.toLocaleLowerCase('ru-RU');
+            let pos = 0, index;
+            while ((index = lower.indexOf(q, pos)) !== -1) {
+                fragment.append(document.createTextNode(source.slice(pos, index)));
+                const mark = document.createElement('mark');
+                mark.className = 'highlight';
+                mark.textContent = source.slice(index, index + q.length);
+                fragment.append(mark);
+                pos = index + q.length;
             }
-            noResults.style.display = 'none';
-            resultCounter.textContent = `Найдено: ${data.length}`;
-
-            data.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'battery-card';
-
-                const renataText = highlight(item.renata, highlightText);
-                const iecText = highlight(item.iec, highlightText);
-                const agText = highlight(item.ag, highlightText);
-                const lrText = highlight(item.lr, highlightText);
-                const sizeText = highlight(item.size, highlightText);
-
-                card.innerHTML = `
-                    <div class="card-header">
-                        <div class="renata-section"><span>Renata</span>${renataText}</div>
-                        <div class="size-badge">📐 ${sizeText} мм</div>
-                    </div>
-                    <div class="rec-row">
-                        <div class="rec-item brand-rec">
-                            <span class="label" style="color: #ffdd67;">👑 Брендовые / Дорогие:</span>
-                            <span class="val">${item.brandRec}</span>
-                        </div>
-                        <div class="rec-item cheap-rec">
-                            <span class="label" style="color: #5ef3b7;">🔋 Дешевые / Бюджетные:</span>
-                            <span class="val">${item.cheapRec}</span>
-                        </div>
-                    </div>
-                    <div class="specs-mini">
-                        <div><span class="label">Код IEC / Seiko</span><span class="val" style="font-size:0.9rem;">${iecText}</span></div>
-                        <div><span class="label">Аналог Alkaline</span><span class="val" style="font-size:0.9rem;">${agText} (${lrText})</span></div>
-                        <div style="grid-column: span 2; margin-top: 4px; color: var(--text-muted);">
-                            <span>Ток: <strong>${item.drain}</strong> | ${item.voltage}V | ${item.capacity} мАч</span>
-                        </div>
-                    </div>
-                `;
-                batteryList.appendChild(card);
-            });
+            fragment.append(document.createTextNode(source.slice(pos)));
+            return fragment;
         }
-
-        function highlight(text, search) {
-            if (!search) return text;
-            const regex = new RegExp(`(${escapeRegExp(search)})`, 'gi');
-            return text.replace(regex, '<mark class="highlight">$1</mark>');
+        function addText(parent, tag, className, value, query='') {
+            const el = document.createElement(tag);
+            if (className) el.className = className;
+            el.append(makeMark(value, query));
+            parent.append(el);
+            return el;
         }
-
-        function escapeRegExp(string) {
-            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        function createSpec(label, value, query='') {
+            const box = document.createElement('div'); box.className = 'spec-item';
+            addText(box, 'span', 'spec-label', label);
+            addText(box, 'span', 'spec-value', value, query);
+            return box;
         }
+        function renderCard(item, query) {
+            const card = document.createElement('article'); card.className = 'battery-card';
+            const header = document.createElement('div'); header.className = 'card-header';
+            const brand = document.createElement('div'); brand.className = 'renata-section';
+            addText(brand, 'span', 'renata-badge', 'RENATA');
+            addText(brand, 'span', 'renata-code', item.renata, query);
+            header.append(brand);
+            addText(header, 'div', 'size-badge', `📐 ${formatNumber(item.diameter)} × ${formatNumber(item.height)} мм`, query);
+            card.append(header);
 
+            const recs = document.createElement('div'); recs.className = 'recommendation-badges';
+            const rec1 = document.createElement('div'); rec1.className = 'badge-rec badge-brand';
+            addText(rec1, 'span', '', '★ СЕРЕБРЯНО-ЦИНКОВЫЙ ЭЛЕМЕНТ');
+            addText(rec1, 'strong', '', item.brandRec, query);
+            const rec2 = document.createElement('div'); rec2.className = 'badge-rec badge-cheap';
+            addText(rec2, 'span', '', '↔ ДРУГИЕ ОБОЗНАЧЕНИЯ');
+            addText(rec2, 'strong', '', item.aliases.length ? item.aliases.join(' · ') : 'Нет подтверждённых альтернативных кодов', query);
+            recs.append(rec1, rec2); card.append(recs);
+
+            const specs = document.createElement('div'); specs.className = 'specs-grid';
+            specs.append(
+              createSpec('Код IEC', item.iec, query),
+              createSpec('Seiko', item.seiko, query),
+              createSpec('Varta', item.varta || '—', query),
+              createSpec('Щелочные обозначения (не полная замена)', [item.ag,item.lr].filter(v=>v && v!=='—').join(' / ') || '—', query),
+              createSpec('Напряжение / ёмкость', `${formatNumber(item.voltage)} В / ${formatNumber(item.capacity)} мА·ч`),
+              createSpec('Тип разряда', item.drain === 'W' ? 'High Drain (повышенная нагрузка)' : 'Low Drain (низкая нагрузка)'),
+              createSpec('Химическая система', item.chemistry)
+            );
+            card.append(specs);
+            const extra = document.createElement('div'); extra.className = 'extra-details';
+            const row1 = document.createElement('div'); row1.className = 'extra-row';
+            addText(row1,'span','extra-label','Применение:'); addText(row1,'span','extra-val',item.usage,query);
+            const row2 = document.createElement('div'); row2.className = 'extra-row';
+            addText(row2,'span','extra-label','Код Renata:'); addText(row2,'span','extra-val',item.renata,query);
+            extra.append(row1,row2); card.append(extra);
+            return card;
+        }
+        function renderList(data, query='') {
+            const fragment = document.createDocumentFragment();
+            data.forEach(item => fragment.append(renderCard(item, query)));
+            batteryList.replaceChildren(fragment);
+            noResults.style.display = data.length ? 'none' : 'block';
+            resultCounter.textContent = `В базе найдено: ${data.length} из ${batteryData.length}`;
+        }
+        function readDimension(input, label) {
+            const raw = input.value.trim();
+            if (raw === '') return { value: null, error: '' };
+            const value = Number(raw.replace(',', '.'));
+            if (!Number.isFinite(value) || value <= 0) return { value: null, error: `${label}: укажите положительное число.` };
+            return { value, error: '' };
+        }
         function filterData() {
-            const query = searchInput.value.trim().toLowerCase();
-            const filterDiam = parseFloat(diamInput.value);
-            const filterHeight = parseFloat(heightInput.value);
-
+            const queryRaw = searchInput.value.trim();
+            const query = normalizeSearch(queryRaw);
+            const d = readDimension(diamInput, 'Диаметр');
+            const h = readDimension(heightInput, 'Высота');
+            const error = d.error || h.error;
+            inputError.textContent = error;
+            inputError.style.display = error ? 'block' : 'none';
+            if (error) { renderList([], ''); return; }
             const filtered = batteryData.filter(item => {
-                const matchesQuery = !query || 
-                                     item.renata.toLowerCase().includes(query) ||
-                                     item.iec.toLowerCase().includes(query) ||
-                                     item.ag.toLowerCase().includes(query) ||
-                                     item.lr.toLowerCase().includes(query) ||
-                                     item.size.toLowerCase().includes(query) ||
-                                     item.brandRec.toLowerCase().includes(query) ||
-                                     item.cheapRec.toLowerCase().includes(query);
-
-                const matchesDiam = !filterDiam || Math.abs(item.diameter - filterDiam) <= 0.15;
-                const matchesHeight = !filterHeight || Math.abs(item.height - filterHeight) <= 0.15;
-
+                const searchFields = [
+                  item.renata, `Renata ${item.renata}`,
+                  item.iec, item.varta, item.seiko, item.ag, item.lr,
+                  ...(item.aliases || [])
+                ].filter(Boolean);
+                const matchesQuery = !query || searchFields.some(value => normalizeSearch(value).includes(query));
+                const matchesDiam = d.value === null || Math.abs(item.diameter - d.value) <= SEARCH_TOLERANCE_MM;
+                const matchesHeight = h.value === null || Math.abs(item.height - h.value) <= SEARCH_TOLERANCE_MM;
                 return matchesQuery && matchesDiam && matchesHeight;
             });
-
-            renderList(filtered, query);
+            renderList(filtered, queryRaw);
         }
-
-        searchInput.addEventListener('input', filterData);
-        diamInput.addEventListener('input', filterData);
-        heightInput.addEventListener('input', filterData);
-
-        clearBtn.addEventListener('click', () => {
-            searchInput.value = '';
-            diamInput.value = '';
-            heightInput.value = '';
+        function clearFilters() {
+            searchInput.value = ''; diamInput.value = ''; heightInput.value = '';
+            inputError.textContent = ''; inputError.style.display = 'none';
             renderList(batteryData);
-        });
-
+        }
+        [searchInput, diamInput, heightInput].forEach(input => input.addEventListener('input', filterData));
+        clearBtn.addEventListener('click', clearFilters);
         renderList(batteryData);
+
+        // Офлайн-режим и установка приложения доступны при размещении на HTTPS/localhost.
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch(error => console.warn('Не удалось зарегистрировать Service Worker:', error));
+            });
+        }
     </script>
 </body>
 </html>
